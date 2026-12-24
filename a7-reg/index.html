@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Launching A7 — Form Registrasi Peserta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 flex flex-col">
+  <!-- Header Atas -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Logo ASUS | EXPERTBOOK (Gambar Asli) -->
+        <div class="shrink-0 flex items-center px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs select-none">
+          <img
+            src="logo-expertbook.png"
+            alt="ASUS EXPERTBOOK"
+            class="h-3 sm:h-4 w-auto object-contain block"
+          />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 leading-tight truncate">Launching A7 — Registrasi Peserta</h1>
+          <p class="text-xs text-slate-500">Formulir pendaftaran resmi</p>
+        </div>
+      </div>
+      <span id="companySyncBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+        Memuat Company...
+      </span>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-7 space-y-6">
+      <!-- Banner Info / Error / Sukses -->
+      <div id="statusBanner" class="hidden p-4 rounded-xl text-xs sm:text-sm font-medium border"></div>
+
+      <!-- Box Konfirmasi Berhasil Submit -->
+      <div id="successCard" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
+        <div class="flex items-center gap-2 text-emerald-800 font-extrabold text-sm sm:text-base">
+          <span>Registrasi Berhasil Dikirim</span>
+        </div>
+        <p class="text-xs sm:text-sm text-emerald-900 leading-relaxed">
+          Data pendaftaran Anda sudah tercatat di sistem. Tim panitia akan memverifikasi data dan mengirimkan informasi tiket/undangan melalui WhatsApp.
+        </p>
+        <div class="p-3 rounded-xl bg-white border border-emerald-200 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>Kode Referensi: <strong id="submittedRowKey" class="font-mono text-slate-900">-</strong></div>
+          <div>Status Awal: <span id="submittedStatus" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#00539B] font-bold">-</span></div>
+        </div>
+        <div class="pt-1">
+          <button type="button" onclick="resetForNewRegistration()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
+            Daftar Peserta Lain
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Registrasi -->
+      <form id="a7RegistrationForm" onsubmit="submitRegistration(event)" class="space-y-6">
+        <!-- Peringatan Duplikat No. WA / Email (Blokir Total) -->
+        <div id="duplicateAlertBox" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 space-y-2">
+          <div id="duplicateAlertText" class="font-bold"></div>
+          <div class="pt-1">
+            <button type="button" onclick="cancelDuplicateSubmission()" class="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs cursor-pointer">
+              Ubah Nomor WA / Email
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. Nama Lengkap -->
+        <div class="space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Identitas Peserta</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="firstName" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                First Name <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="firstName"
+                required
+                placeholder="Contoh: Budi"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#00539B] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+              />
+            </div>
+            <div>
+              <label for="lastName" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Last Name <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="lastName"
+                required
+                placeholder="Contoh: Santoso"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#00539B] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. WhatsApp & Email -->
+        <div class="space-y-3 pt-4 border-t border-slate-100">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Kontak WhatsApp &amp; Email</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="whatsapp" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                WhatsApp Number <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="tel"
+                id="whatsapp"
+                required
+                inputmode="numeric"
+                pattern="[0-9\s+\-]{8,20}"
+                placeholder="Contoh: 081234567890"
+                oninput="validateWhatsappInput(this); onRegContactInput('wa')"
+                onblur="checkRegFieldDuplicate('wa')"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#00539B] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+              />
+              <p id="whatsappError" class="hidden text-[11px] font-semibold text-rose-600 mt-1">
+                Nomor WhatsApp hanya boleh berisi angka (minimal 8 digit).
+              </p>
+              <p id="whatsappDupWarn" class="hidden text-[11px] font-bold text-rose-600 mt-1"></p>
+            </div>
+            <div>
+              <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Email <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                required
+                placeholder="nama@perusahaan.com"
+                oninput="validateEmailInput(this); onRegContactInput('email')"
+                onblur="checkRegFieldDuplicate('email')"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#00539B] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+              />
+              <p id="emailError" class="hidden text-[11px] font-semibold text-rose-600 mt-1">
+                Format email belum valid (contoh: nama@perusahaan.com).
+              </p>
+              <p id="emailDupWarn" class="hidden text-[11px] font-bold text-rose-600 mt-1"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Perusahaan & Sesi -->
+        <div class="space-y-4 pt-4 border-t border-slate-100">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">3. Perusahaan &amp; Pilihan Sesi</h2>
+
+          <!-- Searchable Company Combobox -->
+          <div class="relative">
+            <label for="companySearchInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Company / Organisasi <span class="text-rose-500">*</span>
+            </label>
+            <input type="hidden" id="companySelect" required />
+            <div class="relative">
+              <input
+                type="text"
+                id="companySearchInput"
+                autocomplete="off"
+                placeholder="Ketik nama perusahaan untuk mencari (contoh: Synnex)..."
+                onfocus="openCompanyDropdown()"
+                oninput="filterCompanyDropdown()"
+                class="w-full px-3.5 py-2.5 pr-9 rounded-xl border border-slate-300 bg-white focus:border-[#00539B] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+              />
+              <button
+                type="button"
+                id="clearCompanyBtn"
+                onclick="clearCompanySelection()"
+                title="Hapus pilihan perusahaan"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold px-1.5 py-0.5 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <!-- Dropdown Hasil Pencarian -->
+            <div
+              id="companyDropdownList"
+              class="hidden absolute left-0 right-0 mt-1.5 max-h-60 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-30 divide-y divide-slate-100"
+            ></div>
+
+            <p id="companyHelperText" class="text-[11px] text-slate-500 mt-1">
+              Ketik nama perusahaan untuk memfilter daftar. Jika belum terdaftar, pilih <strong>Other / Not Listed (Admin Review)</strong>.
+            </p>
+          </div>
+
+          <!-- Muncul jika pilih Other / Not Listed -->
+          <div id="customCompanyBox" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-3">
+            <div>
+              <label for="customCompany" class="block text-xs font-bold text-amber-900 mb-1.5">
+                Tuliskan Nama Perusahaan / Instansi Lengkap <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="customCompany"
+                placeholder="Contoh: PT Maju Bersama Teknologi"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:border-amber-500 outline-none text-sm"
+              />
+            </div>
+            <div>
+              <label for="customCategorySelect" class="block text-xs font-bold text-amber-900 mb-1.5">
+                Pilih Kategori Perusahaan / Instansi Anda <span class="text-rose-600">*</span>
+              </label>
+              <select
+                id="customCategorySelect"
+                onchange="onCustomCategoryChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:border-amber-500 outline-none text-sm cursor-pointer"
+              >
+                <option value="">-- Pilih Kategori (ABP / ACP / Distributor / Internal / Media / End User) --</option>
+                <option value="ABP">PARTNER - ABP</option>
+                <option value="ACP">PARTNER - ACP</option>
+                <option value="DST">DISTRIBUTOR</option>
+                <option value="INT">INTERNAL ASUS</option>
+                <option value="MED">MEDIA</option>
+                <option value="EUR">END USER</option>
+              </select>
+            </div>
+            <p class="text-[11px] text-amber-800">
+              Pendaftaran dengan perusahaan baru akan ditinjau terlebih dahulu oleh panitia (<strong>Hold - Review Company</strong>) dan wajib mencantumkan <strong>Sales / PIC ASUS</strong>.
+            </p>
+          </div>
+
+          <!-- Ringkasan Kategori & Pilihan Sesi -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">Kategori Terdeteksi:</span>
+              <span id="detectedCategoryBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600">
+                Pilih perusahaan dulu
+              </span>
+            </div>
+            <p id="sessionInfoText" class="text-xs text-slate-500">
+              Pilihan sesi acara akan muncul otomatis setelah memilih perusahaan.
+            </p>
+            <div id="sessionOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="col-span-full text-xs text-slate-400 italic">Belum ada sesi yang ditampilkan.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Jabatan, Departemen, Dietary & PIC -->
+        <div class="space-y-4 pt-4 border-t border-slate-100">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">4. Detail Pekerjaan &amp; Preferensi</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="jobTitle" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Job Title <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="jobTitle"
+                required
+                placeholder="Contoh: Sales Manager / IT Lead"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#00539B] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+              />
+            </div>
+            <div>
+              <label for="department" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Department <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="department"
+                required
+                placeholder="Contoh: Commercial / IT / Editorial"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#00539B] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+              />
+            </div>
+            <div id="dietaryFieldWrap" class="hidden">
+              <label for="dietary" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Preferensi Makanan (Dietary)
+              </label>
+              <select
+                id="dietary"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#00539B] focus:ring-2 focus:ring-blue-100 outline-none text-sm cursor-pointer transition"
+              >
+                <option value="NORMAL">NORMAL</option>
+                <option value="NO SEAFOOD">NO SEAFOOD</option>
+                <option value="NO BEEF">NO BEEF</option>
+                <option value="VEGETARIAN">VEGETARIAN</option>
+              </select>
+            </div>
+            <div>
+              <label for="salesPic" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Sales / PIC Pengundang
+              </label>
+              <input
+                type="text"
+                id="salesPic"
+                placeholder="Nama PIC atau N/A"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#00539B] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="notes" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Catatan Tambahan
+            </label>
+            <input
+              type="text"
+              id="notes"
+              placeholder="Opsional (misalnya catatan khusus atau informasi tambahan)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#00539B] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+            />
+          </div>
+        </div>
+
+        <!-- Tombol Submit -->
+        <div class="pt-3 flex items-center justify-end gap-3">
+          <button
+            type="submit"
+            id="submitBtn"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#00539B] hover:bg-[#003E75] disabled:bg-slate-400 text-white font-bold text-sm shadow-xs transition cursor-pointer"
+          >
+            Kirim Pendaftaran
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI ENDPOINT FILE 1 (A7_LAUNCH_01_MASTER_DB)
+    // =========================================================================
+    const MASTER_DB_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwXCZLW4Amfnygj2PK3deQ8Q5lzHDisn3iflHRHxyTD9piZCb0uTnF9PVXxk0WMEnQt/exec";
+
+    const CATEGORY_RULES = {
+      ABP: {
+        label: "PARTNER - ABP",
+        hint: "Silahkan pilih sesi yang akan anda ikuti. Kategori Partner ABP dapat mengikuti sesi S (Sales Training), L (Launching A7), dan/atau A (Awarding / Dinner).",
+        sessions: [
+          { code: "S", name: "S — Sales Training", defaultChecked: true, locked: false },
+          { code: "L", name: "L — Launching A7", defaultChecked: true, locked: false },
+          { code: "A", name: "A — Awarding / Dinner", defaultChecked: true, locked: false }
+        ]
+      },
+      ACP: {
+        label: "PARTNER - ACP",
+        hint: "Silahkan pilih sesi yang akan anda ikuti. Kategori Partner ACP dapat mengikuti sesi S (Sales Training), L (Launching A7), dan/atau A (Awarding / Dinner).",
+        sessions: [
+          { code: "S", name: "S — Sales Training", defaultChecked: true, locked: false },
+          { code: "L", name: "L — Launching A7", defaultChecked: true, locked: false },
+          { code: "A", name: "A — Awarding / Dinner", defaultChecked: false, locked: false }
+        ]
+      },
+      DST: {
+        label: "DISTRIBUTOR",
+        hint: "Silahkan pilih sesi yang akan anda ikuti. Kategori Distributor dapat mengikuti sesi S (Sales Training), L (Launching A7), dan/atau A (Awarding / Dinner).",
+        sessions: [
+          { code: "S", name: "S — Sales Training", defaultChecked: true, locked: false },
+          { code: "L", name: "L — Launching A7", defaultChecked: true, locked: false },
+          { code: "A", name: "A — Awarding / Dinner", defaultChecked: true, locked: false }
+        ]
+      },
+      INT: {
+        label: "INTERNAL ASUS",
+        hint: "Silahkan pilih sesi yang akan anda ikuti. Kategori Internal ASUS dapat mengikuti seluruh sesi S, L, A, dan M.",
+        sessions: [
+          { code: "S", name: "S — Sales Training", defaultChecked: true, locked: false },
+          { code: "L", name: "L — Launching A7", defaultChecked: true, locked: false },
+          { code: "A", name: "A — Awarding / Dinner", defaultChecked: true, locked: false },
+          { code: "M", name: "M — Media Brief", defaultChecked: true, locked: false }
+        ]
+      },
+      MED: {
+        label: "MEDIA",
+        hint: "Silahkan pilih sesi yang akan anda ikuti. Kategori Media dapat mengikuti sesi M (Media Brief) dan/atau L (Launching A7).",
+        sessions: [
+          { code: "M", name: "M — Media Brief", defaultChecked: true, locked: false },
+          { code: "L", name: "L — Launching A7", defaultChecked: true, locked: false }
+        ]
+      },
+      EUR: {
+        label: "END USER",
+        hint: "Silahkan pilih sesi yang akan anda ikuti. Kategori End User otomatis mengikuti sesi L (Launching A7).",
+        sessions: [
+          { code: "L", name: "L — Launching A7 (Otomatis)", defaultChecked: true, locked: true }
+        ]
+      }
+    };
+
+    let companyCategoryMap = {};
+    let companyAllowMediaBriefMap = {};
+    let allCompanyItems = [];
+    let isSubmitting = false;
+    let regDupTimer = null;
+
+    function getCompanyListEndpoint() {
+      return `${MASTER_DB_WEBAPP_URL}?action=companies`;
+    }
+
+    function showBanner(message, type = "info") {
+      const banner = document.getElementById("statusBanner");
+      if (!banner) return;
+      banner.textContent = message;
+      banner.className = "p-4 rounded-xl text-xs sm:text-sm font-medium border " + (
+        type === "error"
+          ? "bg-rose-50 border-rose-200 text-rose-800"
+          : "bg-blue-50 border-blue-200 text-blue-900"
+      );
+      banner.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      const banner = document.getElementById("statusBanner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    function normalizeWhatsapp(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      else if (digits.startsWith("8")) digits = "62" + digits;
+      return digits;
+    }
+
+    function validateWhatsappInput(inputEl) {
+      const errEl = document.getElementById("whatsappError");
+      const digits = String(inputEl.value || "").replace(/\D/g, "");
+      const isValid = digits.length >= 8 && digits.length <= 16;
+      if (errEl) {
+        errEl.classList.toggle("hidden", inputEl.value.trim() === "" || isValid);
+      }
+      return isValid;
+    }
+
+    function validateEmailInput(inputEl) {
+      const errEl = document.getElementById("emailError");
+      const val = String(inputEl.value || "").trim();
+      const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+      if (errEl) {
+        errEl.classList.toggle("hidden", val === "" || isValid);
+      }
+      return isValid;
+    }
+
+    function setRegInlineDupWarning(field, message) {
+      const warnEl = document.getElementById(field === "wa" ? "whatsappDupWarn" : "emailDupWarn");
+      const inputEl = document.getElementById(field === "wa" ? "whatsapp" : "email");
+      if (!warnEl || !inputEl) return;
+
+      if (message) {
+        warnEl.textContent = message;
+        warnEl.classList.remove("hidden");
+        inputEl.classList.add("border-rose-500", "bg-rose-50/40");
+        inputEl.classList.remove("border-slate-300");
+      } else {
+        warnEl.textContent = "";
+        warnEl.classList.add("hidden");
+        inputEl.classList.remove("border-rose-500", "bg-rose-50/40");
+        inputEl.classList.add("border-slate-300");
+      }
+    }
+
+    function onRegContactInput(field) {
+      setRegInlineDupWarning(field, "");
+      if (regDupTimer) clearTimeout(regDupTimer);
+      regDupTimer = setTimeout(() => {
+        checkRegFieldDuplicate(field);
+      }, 450);
+    }
+
+    async function checkRegFieldDuplicate(field) {
+      if (field === "wa") {
+        const waRaw = document.getElementById("whatsapp")?.value.trim() || "";
+        const waNorm = normalizeWhatsapp(waRaw);
+        if (waNorm.length < 9) {
+          setRegInlineDupWarning("wa", "");
+          return false;
+        }
+        try {
+          const res = await fetch(`${MASTER_DB_WEBAPP_URL}?action=checkDuplicate&wa=${encodeURIComponent(waNorm)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok && data.waExists) {
+              setRegInlineDupWarning("wa", `Nomor WA (${waRaw}) sudah terdaftar sebelumnya. Silakan gunakan nomor lain.`);
+              return true;
+            }
+          }
+        } catch (err) {}
+        setRegInlineDupWarning("wa", "");
+        return false;
+      }
+
+      if (field === "email") {
+        const emailVal = (document.getElementById("email")?.value || "").trim().toLowerCase();
+        if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal)) {
+          setRegInlineDupWarning("email", "");
+          return false;
+        }
+        try {
+          const res = await fetch(`${MASTER_DB_WEBAPP_URL}?action=checkDuplicate&email=${encodeURIComponent(emailVal)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok && data.emailExists) {
+              setRegInlineDupWarning("email", `Email (${emailVal}) sudah terdaftar sebelumnya. Silakan gunakan email lain.`);
+              return true;
+            }
+          }
+        } catch (err) {}
+        setRegInlineDupWarning("email", "");
+        return false;
+      }
+      return false;
+    }
+
+    function updateDietaryFieldVisibility() {
+      const wrap = document.getElementById("dietaryFieldWrap");
+      const sel = document.getElementById("dietary");
+      if (!wrap || !sel) return;
+      const checkedCodes = Array.from(document.querySelectorAll('input[name="regSessCheck"]:checked')).map(el => el.value);
+      const hasSessionA = checkedCodes.includes("A");
+      wrap.classList.toggle("hidden", !hasSessionA);
+      if (!hasSessionA) {
+        sel.value = "NORMAL";
+      }
+    }
+
+    function renderSessionCheckboxes(rule) {
+      const grid = document.getElementById("sessionOptionsGrid");
+      if (!grid) return;
+      grid.innerHTML = rule.sessions.map(s => `
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border ${
+          s.locked ? "border-blue-300 bg-blue-50/40" : "border-slate-200 hover:border-[#00539B]"
+        } cursor-pointer transition select-none">
+          <input
+            type="checkbox"
+            name="regSessCheck"
+            value="${s.code}"
+            ${s.defaultChecked ? "checked" : ""}
+            ${s.locked ? "checked onclick='return false;'" : "onchange='updateDietaryFieldVisibility()'"}
+            class="w-4 h-4 text-[#00539B] rounded cursor-pointer"
+          />
+          <span class="text-xs font-semibold text-slate-800">${s.name}</span>
+        </label>
+      `).join("");
+      updateDietaryFieldVisibility();
+    }
+
+    function renderCompanyDropdownItems(query = "") {
+      const listEl = document.getElementById("companyDropdownList");
+      if (!listEl) return;
+      const q = String(query || "").trim().toLowerCase();
+
+      const standardItems = allCompanyItems.filter(item => item.name !== "Other / Not Listed (Admin Review)");
+      const reviewItem = allCompanyItems.find(item => item.name === "Other / Not Listed (Admin Review)") || {
+        name: "Other / Not Listed (Admin Review)",
+        cat: "REVIEW",
+        allowMediaBrief: false
+      };
+
+      const filtered = q
+        ? standardItems.filter(item => item.name.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q))
+        : standardItems;
+
+      const rowsHtml = filtered.slice(0, 80).map(item => {
+        const escaped = item.name.replace(/"/g, "&quot;");
+        return `
+          <button
+            type="button"
+            data-name="${escaped}"
+            onclick="selectCompanyFromDropdown(this.getAttribute('data-name'))"
+            class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 flex items-center justify-between gap-2 text-xs cursor-pointer transition"
+          >
+            <span class="font-medium text-slate-800">${item.name}</span>
+            <span class="shrink-0 flex items-center gap-1">
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">${item.cat || "-"}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      const reviewEscaped = reviewItem.name.replace(/"/g, "&quot;");
+      const reviewHtml = `
+        <button
+          type="button"
+          data-name="${reviewEscaped}"
+          onclick="selectCompanyFromDropdown(this.getAttribute('data-name'))"
+          class="w-full text-left px-3.5 py-2.5 bg-amber-50/70 hover:bg-amber-100 flex items-center justify-between gap-2 text-xs cursor-pointer transition"
+        >
+          <span class="font-bold text-amber-900">${reviewItem.name}</span>
+          <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-bold text-[10px]">REVIEW</span>
+        </button>
+      `;
+
+      listEl.innerHTML = (rowsHtml || `<div class="px-3.5 py-2.5 text-xs text-slate-400 italic">Tidak ada perusahaan cocok dengan kata kunci "${query}".</div>`) + reviewHtml;
+    }
+
+    function openCompanyDropdown() {
+      const searchInp = document.getElementById("companySearchInput");
+      renderCompanyDropdownItems(searchInp ? searchInp.value : "");
+      document.getElementById("companyDropdownList")?.classList.remove("hidden");
+    }
+
+    function filterCompanyDropdown() {
+      const searchInp = document.getElementById("companySearchInput");
+      document.getElementById("companySelect").value = "";
+      document.getElementById("clearCompanyBtn")?.classList.toggle("hidden", !searchInp.value);
+      renderCompanyDropdownItems(searchInp ? searchInp.value : "");
+      document.getElementById("companyDropdownList")?.classList.remove("hidden");
+      handleCompanyChange();
+    }
+
+    function selectCompanyFromDropdown(name) {
+      const searchInp = document.getElementById("companySearchInput");
+      const hiddenVal = document.getElementById("companySelect");
+      const listEl = document.getElementById("companyDropdownList");
+      const clearBtn = document.getElementById("clearCompanyBtn");
+
+      if (searchInp) searchInp.value = name;
+      if (hiddenVal) hiddenVal.value = name;
+      if (clearBtn) clearBtn.classList.toggle("hidden", !name);
+      if (listEl) listEl.classList.add("hidden");
+      handleCompanyChange();
+    }
+
+    function clearCompanySelection() {
+      const searchInp = document.getElementById("companySearchInput");
+      const hiddenVal = document.getElementById("companySelect");
+      const clearBtn = document.getElementById("clearCompanyBtn");
+      if (searchInp) searchInp.value = "";
+      if (hiddenVal) hiddenVal.value = "";
+      if (clearBtn) clearBtn.classList.add("hidden");
+      handleCompanyChange();
+      openCompanyDropdown();
+    }
+
+    async function loadCompaniesFromMaster() {
+      const badge = document.getElementById("companySyncBadge");
+      try {
+        const res = await fetch(getCompanyListEndpoint(), { method: "GET" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.companies)) {
+          throw new Error("Format respons daftar company tidak valid.");
+        }
+
+        companyCategoryMap = {};
+        companyAllowMediaBriefMap = {};
+        allCompanyItems = [];
+        let hasReviewOption = false;
+
+        data.companies.forEach(item => {
+          const name = String(item.name || "").trim();
+          const cat = String(item.category || "").trim().toUpperCase();
+          const allowMediaBrief = Boolean(item.allowMediaBrief);
+          if (!name) return;
+
+          companyCategoryMap[name] = cat;
+          if (cat === "MED") {
+            companyAllowMediaBriefMap[name] = allowMediaBrief;
+          }
+          allCompanyItems.push({ name, cat, allowMediaBrief });
+          if (cat === "REVIEW" || name === "Other / Not Listed (Admin Review)") {
+            hasReviewOption = true;
+          }
+        });
+
+        if (!hasReviewOption) {
+          companyCategoryMap["Other / Not Listed (Admin Review)"] = "REVIEW";
+          allCompanyItems.push({ name: "Other / Not Listed (Admin Review)", cat: "REVIEW", allowMediaBrief: false });
+        }
+
+        renderCompanyDropdownItems("");
+
+        if (badge) {
+          badge.textContent = "All Company Ready";
+          badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+        }
+      } catch (err) {
+        if (badge) {
+          badge.textContent = "Offline Fallback";
+          badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
+        }
+        showBanner("Gagal memuat daftar company terbaru dari server (" + err.message + "). Silakan muat ulang halaman bila perlu.", "error");
+      }
+    }
+
+    function handleCompanyChange() {
+      const company = document.getElementById("companySelect").value;
+      const customBox = document.getElementById("customCompanyBox");
+      const customInp = document.getElementById("customCompany");
+      const customCatSel = document.getElementById("customCategorySelect");
+      const badge = document.getElementById("detectedCategoryBadge");
+      const infoText = document.getElementById("sessionInfoText");
+      const grid = document.getElementById("sessionOptionsGrid");
+      const category = companyCategoryMap[company] || "";
+
+      if (!company || !category) {
+        customBox.classList.add("hidden");
+        customInp.required = false;
+        if (customCatSel) {
+          customCatSel.required = false;
+          customCatSel.value = "";
+        }
+        badge.textContent = "Pilih perusahaan dulu";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600";
+        infoText.textContent = "Pilihan sesi acara akan muncul otomatis setelah memilih perusahaan.";
+        grid.innerHTML = `<div class="col-span-full text-xs text-slate-400 italic">Belum ada sesi yang ditampilkan.</div>`;
+        updateDietaryFieldVisibility();
+        return;
+      }
+
+      if (category === "REVIEW") {
+        customBox.classList.remove("hidden");
+        customInp.required = true;
+        if (customCatSel) customCatSel.required = true;
+        onCustomCategoryChange();
+        return;
+      }
+
+      customBox.classList.add("hidden");
+      customInp.required = false;
+      customInp.value = "";
+      if (customCatSel) {
+        customCatSel.required = false;
+        customCatSel.value = "";
+      }
+
+      const rule = CATEGORY_RULES[category] || CATEGORY_RULES.EUR;
+      badge.textContent = `${rule.label} (${category})`;
+      badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#00539B] border border-blue-200";
+
+      // Khusus kategori MEDIA (MED): Sesi M (Media Brief) hanya muncul jika Kolom D (Allow_Media_Brief) = YES
+      if (category === "MED") {
+        const canJoinMediaBrief = Boolean(companyAllowMediaBriefMap[company]);
+        if (canJoinMediaBrief) {
+          const mediaBriefRule = {
+            ...rule,
+            hint: "Silahkan pilih sesi yang akan anda ikuti.",
+            sessions: [
+              { code: "M", name: "M — Media Brief", defaultChecked: true, locked: false },
+              { code: "L", name: "L — Launching A7", defaultChecked: true, locked: false }
+            ]
+          };
+          infoText.textContent = mediaBriefRule.hint;
+          renderSessionCheckboxes(mediaBriefRule);
+        } else {
+          const launchOnlyMediaRule = {
+            ...rule,
+            hint: "Silahkan pilih sesi yang akan anda ikuti.",
+            sessions: [
+              { code: "L", name: "L — Launching A7", defaultChecked: true, locked: true }
+            ]
+          };
+          infoText.textContent = launchOnlyMediaRule.hint;
+          renderSessionCheckboxes(launchOnlyMediaRule);
+        }
+        return;
+      }
+
+      infoText.textContent = rule.hint;
+      renderSessionCheckboxes(rule);
+    }
+
+    function onCustomCategoryChange() {
+      const chosenCat = String(document.getElementById("customCategorySelect")?.value || "").trim().toUpperCase();
+      const badge = document.getElementById("detectedCategoryBadge");
+      const infoText = document.getElementById("sessionInfoText");
+      const grid = document.getElementById("sessionOptionsGrid");
+
+      if (!chosenCat || !CATEGORY_RULES[chosenCat]) {
+        badge.textContent = "REVIEW • Pilih Kategori";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300";
+        infoText.textContent = "Pilih kategori (ABP / ACP / DST / INT / MED / EUR) untuk menampilkan opsi sesi.";
+        grid.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">Pilih kategori perusahaan terlebih dahulu agar opsi sesi tampil sesuai aturan.</div>`;
+        updateDietaryFieldVisibility();
+        return;
+      }
+
+      const rule = CATEGORY_RULES[chosenCat];
+      badge.textContent = `${rule.label} (${chosenCat}) • Hold Review`;
+      badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300";
+
+      // Media di luar 51 list (Other / Not Listed) hanya mendapat sesi L — Launching A7
+      if (chosenCat === "MED") {
+        const nonBriefMediaRule = {
+          ...rule,
+          hint: "Silahkan pilih sesi yang akan anda ikuti.",
+          sessions: [
+            { code: "L", name: "L — Launching A7", defaultChecked: true, locked: true }
+          ]
+        };
+        infoText.textContent = nonBriefMediaRule.hint;
+        renderSessionCheckboxes(nonBriefMediaRule);
+        return;
+      }
+
+      infoText.textContent = rule.hint;
+      renderSessionCheckboxes(rule);
+    }
+
+    function cancelDuplicateSubmission() {
+      document.getElementById("duplicateAlertBox")?.classList.add("hidden");
+      document.getElementById("whatsapp")?.focus();
+    }
+
+    async function checkDuplicateBeforeSubmit(waNorm, emailLower) {
+      const url = `${MASTER_DB_WEBAPP_URL}?action=checkDuplicate&wa=${encodeURIComponent(waNorm)}&email=${encodeURIComponent(emailLower)}`;
+      const res = await fetch(url, { method: "GET" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    async function submitRegistration(event) {
+      event.preventDefault();
+      if (isSubmitting) return;
+      hideBanner();
+      document.getElementById("duplicateAlertBox")?.classList.add("hidden");
+
+      const firstName = document.getElementById("firstName").value.trim();
+      const lastName = document.getElementById("lastName").value.trim();
+      const whatsappRaw = document.getElementById("whatsapp").value.trim();
+      const waNorm = normalizeWhatsapp(whatsappRaw);
+      const email = document.getElementById("email").value.trim();
+      const company = document.getElementById("companySelect").value;
+      const customCompany = document.getElementById("customCompany").value.trim();
+      const chosenCustomCat = String(document.getElementById("customCategorySelect")?.value || "").trim().toUpperCase();
+      const jobTitle = document.getElementById("jobTitle").value.trim();
+      const department = document.getElementById("department").value.trim();
+      const salesPic = document.getElementById("salesPic").value.trim();
+      const notes = document.getElementById("notes").value.trim();
+      const category = companyCategoryMap[company] || "";
+      const isReview = category === "REVIEW" || company === "Other / Not Listed (Admin Review)";
+
+      if (!validateWhatsappInput(document.getElementById("whatsapp")) || waNorm.length < 8) {
+        showBanner("Nomor WhatsApp tidak valid. Masukkan minimal 8 digit angka.", "error");
+        document.getElementById("whatsapp").focus();
+        return;
+      }
+
+      if (!validateEmailInput(document.getElementById("email"))) {
+        showBanner("Format alamat email tidak valid.", "error");
+        document.getElementById("email").focus();
+        return;
+      }
+
+      if (!company) {
+        showBanner("Silakan pilih Company / Organisasi terlebih dahulu.", "error");
+        document.getElementById("companySearchInput")?.focus();
+        return;
+      }
+
+      if (isReview && !customCompany) {
+        showBanner("Silakan tuliskan nama perusahaan / instansi lengkap karena Anda memilih Other / Not Listed.", "error");
+        document.getElementById("customCompany").focus();
+        return;
+      }
+
+      if (isReview && !chosenCustomCat) {
+        showBanner("Silakan pilih kategori perusahaan / instansi Anda terlebih dahulu.", "error");
+        document.getElementById("customCategorySelect")?.focus();
+        return;
+      }
+
+      const effectiveCat = isReview ? chosenCustomCat : category;
+      const canJoinMediaBrief = effectiveCat === "MED" && !isReview && Boolean(companyAllowMediaBriefMap[company]);
+      const isLockedLaunchOnly = effectiveCat === "EUR" || (effectiveCat === "MED" && !canJoinMediaBrief);
+
+      const selectedSessions = isLockedLaunchOnly
+        ? ["L"]
+        : Array.from(document.querySelectorAll('input[name="regSessCheck"]:checked')).map(el => el.value);
+
+      if (!selectedSessions.length) {
+        showBanner("Silakan pilih minimal satu sesi acara yang akan diikuti.", "error");
+        return;
+      }
+
+      const dietary = selectedSessions.includes("A")
+        ? (document.getElementById("dietary")?.value || "NORMAL")
+        : "N/A (No Dinner)";
+
+      const submitBtn = document.getElementById("submitBtn");
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memeriksa & Mengirim...";
+
+      try {
+        const dupCheck = await checkDuplicateBeforeSubmit(waNorm, email.toLowerCase());
+        if (dupCheck && dupCheck.ok && dupCheck.duplicate) {
+          const reasons = [];
+          if (dupCheck.waExists) reasons.push(`Nomor WhatsApp (${whatsappRaw})`);
+          if (dupCheck.emailExists) reasons.push(`Email (${email})`);
+          const alertBox = document.getElementById("duplicateAlertBox");
+          const alertText = document.getElementById("duplicateAlertText");
+          if (alertText) {
+            alertText.textContent = `${reasons.join(" dan ")} sudah terdaftar pada pendaftaran sebelumnya. Registrasi ganda tidak diperbolehkan. Silakan gunakan Nomor WA / Email lain atau hubungi panitia.`;
+          }
+          if (alertBox) {
+            alertBox.classList.remove("hidden");
+            alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Kirim Pendaftaran";
+          return;
+        }
+      } catch (dupErr) {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Kirim Pendaftaran";
+        showBanner("Gagal memeriksa duplikasi data ke server (" + dupErr.message + "). Silakan coba beberapa saat lagi.", "error");
+        return;
+      }
+
+      const payload = {
+        firstName,
+        lastName,
+        whatsapp: waNorm,
+        email,
+        company,
+        customCompany: isReview ? customCompany : "",
+        category: isReview ? "REVIEW" : category,
+        chosenCategory: isReview ? chosenCustomCat : category,
+        sessions: selectedSessions,
+        jobTitle,
+        department,
+        dietary,
+        salesPic,
+        notes
+      };
+
+      try {
+        const res = await fetch(MASTER_DB_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} saat mengirim pendaftaran.`);
+        }
+
+        const result = await res.json();
+        if (!result.ok) {
+          throw new Error(result.error || "Server menolak data pendaftaran.");
+        }
+
+        document.getElementById("a7RegistrationForm").classList.add("hidden");
+        document.getElementById("submittedRowKey").textContent = result.rowKey || "TERCATAT";
+        document.getElementById("submittedStatus").textContent = result.status || (isReview ? "Hold - Review Company" : "Pending");
+        document.getElementById("successCard").classList.remove("hidden");
+      } catch (err) {
+        showBanner("Pengiriman gagal: " + err.message + ". Silakan periksa koneksi atau coba lagi.", "error");
+      } finally {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Kirim Pendaftaran";
+      }
+    }
+
+    function resetForNewRegistration() {
+      hideBanner();
+      document.getElementById("duplicateAlertBox")?.classList.add("hidden");
+      document.getElementById("successCard").classList.add("hidden");
+      const form = document.getElementById("a7RegistrationForm");
+      form.reset();
+      form.classList.remove("hidden");
+      const searchInp = document.getElementById("companySearchInput");
+      const clearBtn = document.getElementById("clearCompanyBtn");
+      if (searchInp) searchInp.value = "";
+      if (clearBtn) clearBtn.classList.add("hidden");
+      setRegInlineDupWarning("wa", "");
+      setRegInlineDupWarning("email", "");
+      handleCompanyChange();
+    }
+
+    document.addEventListener("click", evt => {
+      const inp = document.getElementById("companySearchInput");
+      const dd = document.getElementById("companyDropdownList");
+      if (!inp || !dd) return;
+      if (!inp.contains(evt.target) && !dd.contains(evt.target)) {
+        dd.classList.add("hidden");
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadCompaniesFromMaster();
+    });
+  </script>
+</body>
+</html>
